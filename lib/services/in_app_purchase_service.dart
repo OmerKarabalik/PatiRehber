@@ -16,6 +16,21 @@ class InAppPurchaseService {
   static List<ProductDetails> products = [];
   static bool isStoreAvailable = false;
 
+  /// Refreshes product catalog from Apple StoreKit / Google Play Store
+  static Future<void> refreshProducts() async {
+    try {
+      final available = await _iap.isAvailable();
+      isStoreAvailable = available;
+      if (available) {
+        final response = await _iap.queryProductDetails(_kProductIds);
+        products = response.productDetails;
+        debugPrint('IAP: Refreshed ${products.length} products from store.');
+      }
+    } catch (e) {
+      debugPrint('IAP refreshProducts error: $e');
+    }
+  }
+
   /// Initializes in-app purchase stream and queries store products
   static Future<void> initialize() async {
     if (_isInitialized) return;

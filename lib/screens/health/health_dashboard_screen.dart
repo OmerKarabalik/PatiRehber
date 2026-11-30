@@ -9,6 +9,7 @@ import 'health_records_screen.dart';
 import 'medication_tracking_screen.dart';
 import 'disease_symptoms_screen.dart';
 import 'emergency_screen.dart';
+import '../../services/ad_service.dart';
 
 class HealthDashboardScreen extends StatefulWidget {
   @override
@@ -83,6 +84,8 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
               _buildPetSelector(),
               SizedBox(height: 24.h),
               _buildHealthGrid(),
+              SizedBox(height: 20.h),
+              const PatiBannerAdWidget(),
               SizedBox(height: 24.h),
             ],
           ),

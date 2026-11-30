@@ -245,9 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildPopularTopicsHeader(context, appLang),
                   SizedBox(height: 12.h),
                   _buildPopularTopicsList(context, appLang),
-                  SizedBox(height: 16.h),
-                  const PatiBannerAdWidget(),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 20.h),
                 ],
               ],
             ),
@@ -729,22 +727,25 @@ class _HomeScreenState extends State<HomeScreen> {
         final item = categories[index];
         return InkWell(
           borderRadius: BorderRadius.circular(18.r),
-          onTap: () {
+          onTap: () async {
+            Widget target;
             if (item['key'] == 'sitters') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const SitterSearchScreen()));
+              target = const SitterSearchScreen();
             } else if (item['key'] == 'health') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => HealthDashboardScreen()));
+              target = HealthDashboardScreen();
             } else if (item['key'] == 'nutrition') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => NutritionDashboardScreen()));
+              target = NutritionDashboardScreen();
             } else if (item['key'] == 'care') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => CareDashboardScreen()));
+              target = CareDashboardScreen();
             } else if (item['key'] == 'education') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => EducationDashboardScreen()));
+              target = EducationDashboardScreen();
             } else if (item['key'] == 'behavior') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => BehaviorDashboardScreen()));
+              target = BehaviorDashboardScreen();
             } else {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => PetSelectionScreen(topic: item['title'])));
+              target = PetSelectionScreen(topic: item['title']);
             }
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => target));
+            AdService.onScreenTransition();
           },
           child: Container(
             decoration: BoxDecoration(

@@ -5,6 +5,7 @@ import '../../models/global_state.dart';
 import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../services/care_guide_service.dart';
+import '../../services/ad_service.dart';
 
 class CareDashboardScreen extends StatefulWidget {
   const CareDashboardScreen({super.key});
@@ -578,6 +579,8 @@ class _CareDashboardScreenState extends State<CareDashboardScreen> {
 
               // Doğru Bilinen Yanlışlar (Myth vs Fact)
               _buildCommonMistakesSection(profile),
+              SizedBox(height: 20.h),
+              const PatiBannerAdWidget(),
               SizedBox(height: 32.h),
             ],
           ),

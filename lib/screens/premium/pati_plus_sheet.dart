@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 class PatiPlusSheet {
   static void show(BuildContext context) {
     final appLang = AppLanguage.of(context, listen: false);
+    InAppPurchaseService.refreshProducts();
 
     showModalBottomSheet(
       context: context,

@@ -11,6 +11,7 @@ import 'health/health_records_screen.dart';
 import 'health/medication_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import '../models/global_state.dart';
+import '../services/ad_service.dart';
 import '../services/pdf_passport_service.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -233,76 +234,82 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       extendBody: false,
       body: _screens[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(
-            top: BorderSide(color: Color(0xFFE8ECEF), width: 1.2),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64.h,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: <Widget>[
-                Expanded(
-                  child: _buildTabItem(icon: Icons.home_rounded, label: appLanguage.translate('home'), index: 0),
-                ),
-                Expanded(
-                  child: _buildTabItem(icon: Icons.pets_rounded, label: appLanguage.translate('my_pet'), index: 1),
-                ),
-                // Center Quick Action FAB
-                Expanded(
-                  child: Center(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: _showQuickActionSheet,
-                        customBorder: const CircleBorder(),
-                        child: Ink(
-                          width: 48.r,
-                          height: 48.r,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF27AE60), Color(0xFF1E824C)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.14),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.add_rounded, size: 28, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _buildTabItem(icon: Icons.notifications_active_outlined, label: appLanguage.translate('reminders'), index: 2),
-                ),
-                Expanded(
-                  child: _buildTabItem(icon: Icons.person_outline_rounded, label: appLanguage.translate('profile'), index: 3),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PatiBannerAdWidget(),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: const Border(
+                top: BorderSide(color: Color(0xFFE8ECEF), width: 1.2),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, -2),
                 ),
               ],
             ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 64.h,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: <Widget>[
+                    Expanded(
+                      child: _buildTabItem(icon: Icons.home_rounded, label: appLanguage.translate('home'), index: 0),
+                    ),
+                    Expanded(
+                      child: _buildTabItem(icon: Icons.pets_rounded, label: appLanguage.translate('my_pet'), index: 1),
+                    ),
+                    // Center Quick Action FAB
+                    Expanded(
+                      child: Center(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _showQuickActionSheet,
+                            customBorder: const CircleBorder(),
+                            child: Ink(
+                              width: 48.r,
+                              height: 48.r,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF27AE60), Color(0xFF1E824C)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.14),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(Icons.add_rounded, size: 28, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildTabItem(icon: Icons.notifications_active_outlined, label: appLanguage.translate('reminders'), index: 2),
+                    ),
+                    Expanded(
+                      child: _buildTabItem(icon: Icons.person_outline_rounded, label: appLanguage.translate('profile'), index: 3),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -312,7 +319,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final color = isSelected ? const Color(0xFF1E824C) : Colors.grey.shade400;
 
     return InkWell(
-      onTap: () => setState(() => _currentIndex = index),
+      onTap: () {
+        if (_currentIndex != index) {
+          AdService.onScreenTransition();
+          setState(() => _currentIndex = index);
+        }
+      },
       splashColor: const Color(0xFF1E824C).withValues(alpha: 0.1),
       highlightColor: Colors.transparent,
       child: Column(

@@ -18,9 +18,11 @@ class AdService {
 
   // Smart Anti-Annoyance Frequency Capping
   static int _completedActionCount = 0;
-  static const int actionThreshold = 3; // En az 3 işlem geçmeden reklam çıkmaz
+  static const int actionThreshold = 2; // 2 işlemde bir (aşı, randevu vb.)
+  static int _transitionCount = 0;
+  static const int transitionThreshold = 3; // 3 sayfa geçişinde bir
   static DateTime? _lastInterstitialShownTime;
-  static const Duration cooldownDuration = Duration(minutes: 3); // İki reklam arası en az 3 dk
+  static const Duration cooldownDuration = Duration(seconds: 90); // İki tam ekran reklam arası en az 90 sn
 
   // --- REKLAM BİRİM KODLARI (AD UNIT IDS) ---
   // Android App ID: ca-app-pub-5160530830178108~7553810435
@@ -263,6 +265,49 @@ class AdService {
       debugPrint('AdMob: Akıllı Geçiş Reklamı Gösterildi (Frekans & Bekleme Kuralına Uygun).');
     } else {
       // Reklam koşulları oluşmadı veya reklam hazır değil, kullanıcıyı bekletme
+      if (_interstitialAd == null) {
+        loadInterstitialAd();
+      }
+      onFinished?.call();
+    }
+  }
+
+  /// Sayfa veya sekme geçişlerinde tatlı sıklıkla (3 geçişte bir, min 90 sn bekleme) geçiş reklamı gösterir.
+  static void onScreenTransition({VoidCallback? onFinished}) {
+    if (kIsWeb || GlobalState.isPatiPlus) {
+      onFinished?.call();
+      return;
+    }
+
+    _transitionCount++;
+    final now = DateTime.now();
+
+    final bool meetsThreshold = _transitionCount >= transitionThreshold;
+    final bool meetsCooldown = _lastInterstitialShownTime == null ||
+        now.difference(_lastInterstitialShownTime!) >= cooldownDuration;
+
+    if (meetsThreshold && meetsCooldown && _interstitialAd != null) {
+      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (ad) {
+          ad.dispose();
+          _interstitialAd = null;
+          loadInterstitialAd();
+          onFinished?.call();
+        },
+        onAdFailedToShowFullScreenContent: (ad, error) {
+          ad.dispose();
+          _interstitialAd = null;
+          loadInterstitialAd();
+          onFinished?.call();
+        },
+      );
+
+      _lastInterstitialShownTime = now;
+      _transitionCount = 0; // Reset counter
+      _interstitialAd!.show();
+      _interstitialAd = null;
+      debugPrint('AdMob: Sayfa Geçiş Reklamı Gösterildi.');
+    } else {
       if (_interstitialAd == null) {
         loadInterstitialAd();
       }
