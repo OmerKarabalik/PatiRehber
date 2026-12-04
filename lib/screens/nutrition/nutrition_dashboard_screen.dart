@@ -4,6 +4,7 @@ import '../../models/global_state.dart';
 import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../services/ad_service.dart';
+import '../../widgets/nutrition_teaching_section.dart';
 
 class NutritionDashboardScreen extends StatefulWidget {
   const NutritionDashboardScreen({Key? key}) : super(key: key);
@@ -1049,6 +1050,8 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
               _buildPetSelector(),
               SizedBox(height: 16.h),
               _buildQuickFeedingGuideCard(petType, petName, appLang),
+              SizedBox(height: 20.h),
+              NutritionTeachingSection(selectedPetType: petType, selectedPetName: petName),
               SizedBox(height: 20.h),
               _buildDailyCalorieRingCard(consumedCal, targetCal, calProgress),
               SizedBox(height: 16.h),

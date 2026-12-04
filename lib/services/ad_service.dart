@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -126,77 +127,191 @@ class AdService {
     );
   }
 
-  /// Displays the rewarded ad and triggers [onUserEarnedReward] when completed
-  static void showRewardedAd({
+  /// Displays the rewarded ad and triggers [onUserEarnedReward] only after the user watches the ad.
+  /// If no ad is preloaded yet, shows a brief loading dialog and loads one on demand.
+  static Future<void> showRewardedAd({
     required BuildContext context,
     required VoidCallback onUserEarnedReward,
     VoidCallback? onAdDismissed,
-  }) {
+  }) async {
     if (kIsWeb) {
       onUserEarnedReward();
       return;
     }
 
-    if (Platform.isIOS && _rewardedInterstitialAd != null) {
-      _rewardedInterstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+    if (Platform.isIOS) {
+      if (_rewardedInterstitialAd == null) {
+        final loaded = await _loadRewardedWithDialog(context);
+        if (!loaded || _rewardedInterstitialAd == null) {
+          if (context.mounted) {
+            _showAdUnavailableSnackBar(context);
+          }
+          return;
+        }
+      }
+
+      final ad = _rewardedInterstitialAd!;
+      _rewardedInterstitialAd = null;
+      bool rewardGranted = false;
+
+      ad.fullScreenContentCallback = FullScreenContentCallback(
         onAdDismissedFullScreenContent: (ad) {
           ad.dispose();
-          _rewardedInterstitialAd = null;
           loadRewardedAd();
+          if (rewardGranted) {
+            onUserEarnedReward();
+          }
           onAdDismissed?.call();
         },
         onAdFailedToShowFullScreenContent: (ad, error) {
           ad.dispose();
-          _rewardedInterstitialAd = null;
           loadRewardedAd();
-          onUserEarnedReward();
+          if (context.mounted) {
+            _showAdUnavailableSnackBar(context);
+          }
         },
       );
 
-      _rewardedInterstitialAd!.show(
+      ad.show(
         onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
           debugPrint('AdMob: iOS ödülü kazandı: ${reward.amount} ${reward.type}');
-          onUserEarnedReward();
+          rewardGranted = true;
         },
       );
-      _rewardedInterstitialAd = null;
       return;
     }
 
-    if (_rewardedAd != null) {
-      _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
-          ad.dispose();
-          _rewardedAd = null;
-          loadRewardedAd();
-          onAdDismissed?.call();
-        },
-        onAdFailedToShowFullScreenContent: (ad, error) {
-          ad.dispose();
-          _rewardedAd = null;
-          loadRewardedAd();
-          onUserEarnedReward();
-        },
-      );
+    if (_rewardedAd == null) {
+      final loaded = await _loadRewardedWithDialog(context);
+      if (!loaded || _rewardedAd == null) {
+        if (context.mounted) {
+          _showAdUnavailableSnackBar(context);
+        }
+        return;
+      }
+    }
 
-      _rewardedAd!.show(
-        onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
-          debugPrint('AdMob: Kullanıcı ödülü kazandı: ${reward.amount} ${reward.type}');
+    final ad = _rewardedAd!;
+    _rewardedAd = null;
+    bool rewardGranted = false;
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        loadRewardedAd();
+        if (rewardGranted) {
           onUserEarnedReward();
-        },
-      );
-      _rewardedAd = null;
-    } else {
-      loadRewardedAd();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Color(0xFF1B5E20),
-          content: Text('Sponsor desteğiniz alındı! PDF belgeniz hazırlanıyor...'),
-          duration: Duration(seconds: 2),
+        }
+        onAdDismissed?.call();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        loadRewardedAd();
+        if (context.mounted) {
+          _showAdUnavailableSnackBar(context);
+        }
+      },
+    );
+
+    ad.show(
+      onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
+        debugPrint('AdMob: Kullanıcı ödülü kazandı: ${reward.amount} ${reward.type}');
+        rewardGranted = true;
+      },
+    );
+  }
+
+  static Future<bool> _loadRewardedWithDialog(BuildContext context) async {
+    final adUnitId = rewardedAdUnitId;
+    if (adUnitId.isEmpty || !context.mounted) return false;
+
+    bool dialogOpen = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          content: const Row(
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.6, color: Color(0xFF1B5E20)),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  'Kısa video reklam hazırlanıyor...',
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).then((_) => dialogOpen = false);
+
+    final completer = Completer<bool>();
+
+    if (Platform.isIOS) {
+      RewardedInterstitialAd.load(
+        adUnitId: adUnitId,
+        request: const AdRequest(),
+        rewardedInterstitialAdLoadCallback: RewardedInterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            _rewardedInterstitialAd = ad;
+            _isRewardedLoading = false;
+            if (!completer.isCompleted) completer.complete(true);
+          },
+          onAdFailedToLoad: (error) {
+            _rewardedInterstitialAd = null;
+            _isRewardedLoading = false;
+            debugPrint('AdMob: iOS Ödüllü Reklam Anlık Yüklenemedi: $error');
+            if (!completer.isCompleted) completer.complete(false);
+          },
         ),
       );
-      onUserEarnedReward();
+    } else {
+      RewardedAd.load(
+        adUnitId: adUnitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            _rewardedAd = ad;
+            _isRewardedLoading = false;
+            if (!completer.isCompleted) completer.complete(true);
+          },
+          onAdFailedToLoad: (error) {
+            _rewardedAd = null;
+            _isRewardedLoading = false;
+            debugPrint('AdMob: Ödüllü Reklam Anlık Yüklenemedi: $error');
+            if (!completer.isCompleted) completer.complete(false);
+          },
+        ),
+      );
     }
+
+    final result = await completer.future.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => false,
+    );
+
+    if (dialogOpen && context.mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+    return result;
+  }
+
+  static void _showAdUnavailableSnackBar(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: Color(0xFFC62828),
+        content: Text('Video reklam şu anda yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.'),
+        duration: Duration(seconds: 3),
+      ),
+    );
   }
 
   // ==========================================
@@ -330,6 +445,9 @@ class PatiBannerAdWidget extends StatefulWidget {
 class _PatiBannerAdWidgetState extends State<PatiBannerAdWidget> {
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
+  Timer? _retryTimer;
+  int _retryCount = 0;
+  static const int _maxRetries = 4;
 
   @override
   void initState() {
@@ -340,16 +458,18 @@ class _PatiBannerAdWidgetState extends State<PatiBannerAdWidget> {
   }
 
   void _loadBanner() {
-    if (kIsWeb) return;
+    if (kIsWeb || !mounted) return;
     final adUnitId = AdService.bannerAdUnitId;
     if (adUnitId.isEmpty) return;
 
+    _bannerAd?.dispose();
     _bannerAd = BannerAd(
       adUnitId: adUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          _retryCount = 0;
           if (mounted) {
             setState(() {
               _isBannerLoaded = true;
@@ -358,11 +478,17 @@ class _PatiBannerAdWidgetState extends State<PatiBannerAdWidget> {
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
-          debugPrint('AdMob Banner Hatası: $error');
+          _bannerAd = null;
+          debugPrint('AdMob Banner Hatası (${error.code}): ${error.message}');
           if (mounted) {
             setState(() {
               _isBannerLoaded = false;
             });
+            if (_retryCount < _maxRetries) {
+              _retryCount++;
+              _retryTimer?.cancel();
+              _retryTimer = Timer(const Duration(seconds: 15), _loadBanner);
+            }
           }
         },
       ),
@@ -373,6 +499,7 @@ class _PatiBannerAdWidgetState extends State<PatiBannerAdWidget> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _bannerAd?.dispose();
     super.dispose();
   }

@@ -4,6 +4,8 @@ import '../../../models/global_state.dart';
 import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../widgets/responsive_center.dart';
+import '../../services/ad_service.dart';
+import '../../services/symptom_analysis_service.dart';
 
 class DiseaseSymptomsScreen extends StatefulWidget {
   @override
@@ -12,13 +14,10 @@ class DiseaseSymptomsScreen extends StatefulWidget {
 
 class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
   int _selectedPetIndex = 0;
-
-  final List<Map<String, String>> _commonSymptoms = [
-    {'title': 'İştahsızlık', 'desc': '24 saatten uzun süren iştahsızlık durumunda veteriner kontrolü önerilir.'},
-    {'title': 'Sık Su İçme ve İdrara Çıkma', 'desc': 'Diyabet veya böbrek rahatsızlıklarının erken belirtisi olabilir.'},
-    {'title': 'Halsizlik ve İsteksizlik', 'desc': 'Sürekli uyuma, oyun oynamama enfeksiyon veya ağrı işareti olabilir.'},
-    {'title': 'Sık Kaşınma veya Tüy Dökme', 'desc': 'Alerji, parazit veya mantar enfeksiyonlarına işaret edebilir.'},
-  ];
+  final Set<String> _selectedSymptomIds = {};
+  String _symptomFilterCategory = 'Tümü';
+  String _guidePetTab = 'Seçili Dost';
+  String _guideTopicTab = 'Tümü';
 
   void _showAddPetModal() {
     final appLang = AppLanguage.of(context);
@@ -188,7 +187,14 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
     }
     final pet = GlobalState.pets.isNotEmpty ? GlobalState.pets[_selectedPetIndex] : {'name': 'Max', 'type': 'Köpek'};
     final petName = pet['name'] ?? 'Max';
+    final petType = pet['type']?.toString() ?? 'Köpek';
     final symptoms = GlobalState.symptoms[petName] ?? [];
+
+    final String effectiveGuidePet = _guidePetTab == 'Seçili Dost' ? petType : _guidePetTab;
+    final allPetGuides = SymptomAnalysisService.getGuidesForPet(effectiveGuidePet);
+    final filteredGuides = _guideTopicTab == 'Tümü'
+        ? allPetGuides
+        : allPetGuides.where((g) => g['topic'] == _guideTopicTab).toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -201,10 +207,12 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(context),
-                SizedBox(height: 24.h),
+                SizedBox(height: 20.h),
                 _buildTitleCard(),
                 SizedBox(height: 16.h),
                 _buildPetSelector(),
+                SizedBox(height: 20.h),
+                _buildInteractiveSymptomAnalyzer(petName, petType),
                 SizedBox(height: 24.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -236,22 +244,44 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
                     )
                   ],
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 14.h),
                 if (symptoms.isEmpty)
-                  Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(AppLanguage.of(context).translate('no_symptoms_recorded'), style: const TextStyle(color: Colors.grey))))
+                  Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(AppLanguage.of(context).translate('no_symptoms_recorded'), style: const TextStyle(color: Colors.grey))))
                 else
                   ...symptoms.asMap().entries.map((entry) => Padding(
                     padding: EdgeInsets.only(bottom: 12.0.h),
                     child: _buildSymptomCard(entry.value, entry.key),
-                  )).toList(),
+                  )),
                 SizedBox(height: 24.h),
                 Text(AppLanguage.of(context).translate('common_symptoms_guide'), style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark)),
-                SizedBox(height: 16.h),
-                ..._commonSymptoms.map((guide) => Padding(
-                  padding: EdgeInsets.only(bottom: 12.0.h),
-                  child: _buildGuideCard(guide),
-                )).toList(),
-                SizedBox(height: 30.h),
+                SizedBox(height: 6.h),
+                Text(
+                  AppLanguage.of(context).translateDynamic('Hayvan türüne ve konuya göre hastalık belirtilerini öğrenin.'),
+                  style: TextStyle(fontSize: 12.sp, color: AppTheme.textLight),
+                ),
+                SizedBox(height: 12.h),
+                _buildGuidePetTabs(),
+                SizedBox(height: 8.h),
+                _buildGuideTopicTabs(),
+                SizedBox(height: 14.h),
+                if (filteredGuides.isEmpty)
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      child: Text(
+                        AppLanguage.of(context).translateDynamic('Bu konuda henüz rehber bulunmuyor.'),
+                        style: TextStyle(color: Colors.grey, fontSize: 13.sp),
+                      ),
+                    ),
+                  )
+                else
+                  ...filteredGuides.map((guide) => Padding(
+                    padding: EdgeInsets.only(bottom: 12.0.h),
+                    child: _buildGuideCard(guide),
+                  )),
+                SizedBox(height: 20.h),
+                const PatiBannerAdWidget(),
+                SizedBox(height: 24.h),
               ],
             ),
           ),
@@ -492,25 +522,400 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
 
   Widget _buildGuideCard(Map<String, String> guide) {
     final appLang = AppLanguage.of(context);
+    final topic = guide['topic'] ?? 'Genel';
+    final isUrgent = topic == 'Acil Durumlar';
+    final accent = isUrgent ? const Color(0xFFD32F2F) : const Color(0xFF2E7D32);
+
     return Container(
       padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(color: Colors.grey.shade50, borderRadius: BorderRadius.circular(16.r)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 6, offset: const Offset(0, 2)),
+        ],
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: Colors.grey.shade600, size: 20),
+          Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isUrgent ? Icons.warning_amber_rounded : Icons.health_and_safety_rounded,
+              color: accent,
+              size: 20,
+            ),
+          ),
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(appLang.translateDynamic(guide['title']!), style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: AppTheme.textDark)),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    appLang.translateDynamic(topic),
+                    style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.bold, color: accent),
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  appLang.translateDynamic(guide['title']!),
+                  style: TextStyle(fontSize: 14.5.sp, fontWeight: FontWeight.bold, color: AppTheme.textDark),
+                ),
                 SizedBox(height: 4.h),
-                Text(appLang.translateDynamic(guide['desc']!), style: TextStyle(fontSize: 12.5.sp, color: AppTheme.textLight, height: 1.4)),
+                Text(
+                  appLang.translateDynamic(guide['desc']!),
+                  style: TextStyle(fontSize: 12.5.sp, color: AppTheme.textLight, height: 1.45),
+                ),
               ],
             ),
-          )
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInteractiveSymptomAnalyzer(String petName, String petType) {
+    final appLang = AppLanguage.of(context);
+    final filteredOptions = _symptomFilterCategory == 'Tümü'
+        ? SymptomAnalysisService.allSymptoms
+        : SymptomAnalysisService.allSymptoms.where((s) => s.category == _symptomFilterCategory).toList();
+    final matches = SymptomAnalysisService.analyzeSymptoms(
+      selectedIds: _selectedSymptomIds,
+      petType: petType,
+    );
+
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: const Color(0xFF2ECC71).withValues(alpha: 0.3), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                child: const Icon(Icons.fact_check_rounded, color: Color(0xFF1B5E20), size: 24),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      appLang.translateDynamic('Kapsamlı Hastalık & Reaksiyon Analizi'),
+                      style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      appLang.translateDynamic('$petName dostunuzda gördüğünüz belirtileri seçin, olası hastalıkları hemen görün.'),
+                      style: TextStyle(fontSize: 11.5.sp, color: AppTheme.textLight),
+                    ),
+                  ],
+                ),
+              ),
+              if (_selectedSymptomIds.isNotEmpty)
+                TextButton(
+                  onPressed: () => setState(() => _selectedSymptomIds.clear()),
+                  child: Text(
+                    appLang.translateDynamic('Temizle'),
+                    style: TextStyle(color: Colors.red.shade600, fontWeight: FontWeight.bold, fontSize: 12.sp),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: SymptomAnalysisService.symptomCategories.map((cat) {
+                final isSel = _symptomFilterCategory == cat;
+                return Padding(
+                  padding: EdgeInsets.only(right: 8.w),
+                  child: ChoiceChip(
+                    label: Text(
+                      appLang.translateDynamic(cat),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                        color: isSel ? Colors.white : AppTheme.textDark,
+                      ),
+                    ),
+                    selected: isSel,
+                    selectedColor: const Color(0xFF1B5E20),
+                    backgroundColor: Colors.grey.shade100,
+                    onSelected: (s) {
+                      if (s) setState(() => _symptomFilterCategory = cat);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: filteredOptions.map((opt) {
+              final isSelected = _selectedSymptomIds.contains(opt.id);
+              return FilterChip(
+                avatar: Icon(
+                  opt.icon,
+                  size: 16,
+                  color: isSelected ? Colors.white : const Color(0xFF1B5E20),
+                ),
+                label: Text(
+                  appLang.translateDynamic(opt.label),
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    color: isSelected ? Colors.white : AppTheme.textDark,
+                  ),
+                ),
+                selected: isSelected,
+                selectedColor: const Color(0xFF2E7D32),
+                backgroundColor: const Color(0xFFF6F8FA),
+                checkmarkColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14.r),
+                  side: BorderSide(
+                    color: isSelected ? const Color(0xFF2E7D32) : Colors.grey.shade300,
+                  ),
+                ),
+                onSelected: (val) {
+                  setState(() {
+                    if (val) {
+                      _selectedSymptomIds.add(opt.id);
+                    } else {
+                      _selectedSymptomIds.remove(opt.id);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          if (matches.isNotEmpty) ...[
+            SizedBox(height: 16.h),
+            Divider(color: Colors.grey.shade200),
+            SizedBox(height: 10.h),
+            Text(
+              appLang.translateDynamic('Olası Durumlar & Yapmanız Gerekenler (${matches.length})'),
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+            ),
+            SizedBox(height: 10.h),
+            ...matches.take(4).map((entry) => _buildAnalysisResultCard(entry.key, petName)),
+            SizedBox(height: 6.h),
+            Container(
+              padding: EdgeInsets.all(10.w),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Text(
+                appLang.translateDynamic('Not: Bu analiz ön bilgilendirme ve öğretme amaçlıdır, kesin teşhis için mutlaka veteriner hekiminize danışın.'),
+                style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade700, height: 1.35),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnalysisResultCard(DiseaseConditionMatch match, String petName) {
+    final appLang = AppLanguage.of(context);
+    final selectedLabels = SymptomAnalysisService.allSymptoms
+        .where((s) => _selectedSymptomIds.contains(s.id))
+        .map((s) => s.label)
+        .join(', ');
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: match.urgencyColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: match.urgencyColor.withValues(alpha: 0.35), width: 1.3),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                decoration: BoxDecoration(
+                  color: match.urgencyColor,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Text(
+                  appLang.translateDynamic(match.urgency),
+                  style: TextStyle(color: Colors.white, fontSize: 10.sp, fontWeight: FontWeight.w900),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  appLang.translateDynamic(match.title),
+                  style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            appLang.translateDynamic(match.summary),
+            style: TextStyle(fontSize: 12.sp, color: AppTheme.textDark, height: 1.4),
+          ),
+          SizedBox(height: 8.h),
+          ...match.whatToDo.map((step) => Padding(
+            padding: EdgeInsets.only(bottom: 4.h),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.check_circle_rounded, color: Color(0xFF2E7D32), size: 15),
+                SizedBox(width: 6.w),
+                Expanded(
+                  child: Text(
+                    appLang.translateDynamic(step),
+                    style: TextStyle(fontSize: 11.5.sp, color: AppTheme.textDark, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          )),
+          SizedBox(height: 6.h),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Text(
+              '⚠️ ${appLang.translateDynamic('Asla Yapmayın:')} ${appLang.translateDynamic(match.neverDo)}',
+              style: TextStyle(fontSize: 11.sp, color: Colors.red.shade900, fontWeight: FontWeight.w600),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  final severity = match.urgency == 'ACİL' ? 'Yüksek' : 'Orta';
+                  GlobalState.symptoms.putIfAbsent(petName, () => []);
+                  GlobalState.symptoms[petName]!.insert(0, {
+                    'title': match.title,
+                    'date': appLang.translate('today'),
+                    'severity': severity,
+                    'notes': 'Seçilen belirtiler: $selectedLabels',
+                    'color': match.urgencyColor,
+                  });
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    backgroundColor: const Color(0xFF1B5E20),
+                    content: Text(appLang.translateDynamic('Analiz sonucu belirti takibinize kaydedildi.')),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.bookmark_add_rounded, size: 16),
+              label: Text(
+                appLang.translateDynamic('Belirtilerime Kaydet'),
+                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuidePetTabs() {
+    final appLang = AppLanguage.of(context);
+    final categories = ['Seçili Dost', 'Köpek', 'Kedi', 'Kuş', 'Tavşan', 'Hamster', 'Balık'];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: categories.map((cat) {
+          final isSel = _guidePetTab == cat;
+          return Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: ChoiceChip(
+              label: Text(
+                cat == 'Seçili Dost' ? appLang.translate('selected_pet') : appLang.translatePetType(cat),
+                style: TextStyle(
+                  color: isSel ? Colors.white : AppTheme.textDark,
+                  fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                  fontSize: 12.sp,
+                ),
+              ),
+              selected: isSel,
+              selectedColor: const Color(0xFF2ECC71),
+              backgroundColor: Colors.white,
+              onSelected: (s) {
+                if (s) setState(() => _guidePetTab = cat);
+              },
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildGuideTopicTabs() {
+    final appLang = AppLanguage.of(context);
+    const topics = ['Tümü', 'Acil Durumlar', 'Sindirim', 'Solunum', 'Deri & Tüy', 'İdrar & Böbrek'];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: topics.map((t) {
+          final isSel = _guideTopicTab == t;
+          return Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: ChoiceChip(
+              label: Text(
+                appLang.translateDynamic(t),
+                style: TextStyle(
+                  color: isSel ? Colors.white : const Color(0xFF1B5E20),
+                  fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                  fontSize: 11.5.sp,
+                ),
+              ),
+              selected: isSel,
+              selectedColor: const Color(0xFF1B5E20),
+              backgroundColor: const Color(0xFFE8F5E9),
+              onSelected: (s) {
+                if (s) setState(() => _guideTopicTab = t);
+              },
+            ),
+          );
+        }).toList(),
       ),
     );
   }

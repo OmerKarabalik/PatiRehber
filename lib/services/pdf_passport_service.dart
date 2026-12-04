@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../localization/app_language.dart';
 import '../models/global_state.dart';
+import '../screens/premium/pati_plus_sheet.dart';
 import 'ad_service.dart';
 
 class PdfPassportService {
@@ -680,26 +681,14 @@ class PdfPassportService {
 
               const SizedBox(height: 10),
 
-              // Button 2: Voluntary Developer Support (Price Localized)
+              // Button 2: PatiPlus PRO (Ad-free & Instant PDF)
               SizedBox(
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton.icon(
                   onPressed: () {
                     Navigator.pop(bottomSheetCtx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        backgroundColor: const Color(0xFF1B5E20),
-                        content: Text(appLang.translate('pdf_thank_you_support')),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                    showPdfPreview(
-                      context,
-                      pet: pet,
-                      vaccines: vaccines,
-                      healthRecords: healthRecords,
-                    );
+                    PatiPlusSheet.show(context);
                   },
                   icon: const Icon(Icons.bolt_rounded, color: Color(0xFFE67E22), size: 22),
                   label: Text(
@@ -710,27 +699,6 @@ class PdfPassportService {
                     side: const BorderSide(color: Color(0xFFE67E22), width: 1.3),
                     backgroundColor: const Color(0xFFFFF8E1),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              // Button 3: Direct Open (or Skip)
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pop(bottomSheetCtx);
-                    showPdfPreview(
-                      context,
-                      pet: pet,
-                      vaccines: vaccines,
-                      healthRecords: healthRecords,
-                    );
-                  },
-                  child: Text(
-                    appLang.translate('pdf_direct_open_btn'),
-                    style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

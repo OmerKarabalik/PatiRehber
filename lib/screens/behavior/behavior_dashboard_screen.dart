@@ -13,38 +13,211 @@ class BehaviorDashboardScreen extends StatefulWidget {
 class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
   int _selectedPetIndex = 0;
   String _activeCategoryTab = 'Seçili Dost';
+  String _activeTopicTab = 'Tümü';
+
+  final List<String> _topics = [
+    'Tümü',
+    'İletişim',
+    'Alışkanlık',
+    'Stres & Korku',
+    'Tuvalet & Düzen',
+    'Sağlık & Uyarı',
+  ];
 
   final Map<String, List<Map<String, String>>> _behaviorGuides = {
     'Köpek': [
-      {'title': 'Aşırı Havlama Sorunu', 'desc': 'Havlama köpeğin konuşma şeklidir. Bağırmak yerine neden havladığını anlayın: Sıkılmış olabilir (yürüyüşü uzatın), yalnızlık korkusu olabilir veya bölgesini koruyordur. Sustuğu anda ödül vererek sakin kalmayı pekiştirin.', 'icon': 'front_hand_rounded', 'color': '0xFFE74C3C', 'category': 'İletişim'},
-      {'title': 'Eşyaları Kemirme', 'desc': 'Yavrularda diş kaşıntısı, yetişkinlerde ise stres veya enerji fazlalığı kemirmeye yol açar. Yanlış bir eşyayı aldığında kızmak yerine sakince elinden alıp kendi oyuncağını verin ve onu kemirdiğinde övün.', 'icon': 'pets', 'color': '0xFFF39C12', 'category': 'Alışkanlık'},
-      {'title': 'Yabancılara Agresyon', 'desc': 'Bilinmeyenden korkarlar. Onu kalabalığa zorlamayın; yeni insanlarla uzaktan ve ödül maması eşliğinde pozitif tanıştırma yapın.', 'icon': 'shield', 'color': '0xFF3498DB', 'category': 'Sosyalleşme'},
-      {'title': 'Üstüne Atlama', 'desc': 'Sevgi gösterisi için atlar. Üstünüze atladığında arkanızı dönün ve kollarınızı bağlayın. Dört patisi yere bastığı an dönüp sevin.', 'icon': 'front_hand_rounded', 'color': '0xFF9B59B6', 'category': 'İtaat'},
+      {
+        'title': 'Aşırı Havlama Sorunu',
+        'desc': 'Havlama köpeğin konuşma şeklidir. Neden havladığını anlayıp sustuğu anı ödüllendirerek sakinliği öğretebilirsiniz.',
+        'steps': '1. Sıkılmaktan havlıyorsa yürüyüş ve zeka oyunlarını artırın.\n2. Kapı/pencere sesiyle havlıyorsa dikkatini "Gel / Otur" komutuyla dağıtın.\n3. Sustuğu ilk 2 saniyede ödül verip "Sessiz" deyin.',
+        'never': 'Üzerine bağırmayın; köpek sizin de onunla birlikte havladığınızı sanır ve daha çok havlar.',
+        'icon': 'front_hand_rounded',
+        'color': '0xFFE74C3C',
+        'category': 'İletişim',
+      },
+      {
+        'title': 'Eşyaları Kemirme',
+        'desc': 'Yavrularda diş kaşıntısı, yetişkinlerde ise stres veya enerji fazlalığı kemirmeye yol açar.',
+        'steps': '1. Yanlış eşyayı ağzından sakince alıp hemen kendi kemirme oyuncağını verin.\n2. Kendi oyuncağını kemirdiği an coşkuyla övün.\n3. Ayakkabı ve kabloları ilk aylarda erişilmez tutun.',
+        'never': 'Eski ayakkabılarınızı oyuncak diye vermeyin; köpek eski-yeni ayakkabıyı ayırt edemez.',
+        'icon': 'pets',
+        'color': '0xFFF39C12',
+        'category': 'Alışkanlık',
+      },
+      {
+        'title': 'Ayrılık Kaygısı (Evde Yalnız Kalamama)',
+        'desc': 'Siz evden çıkarken ağlama, kapıyı tırmalama veya eşyalara zarar verme yalnız kalma korkusundan kaynaklanır.',
+        'steps': '1. Evden çıkmadan 15 dk önce vedalaşma/sevme seremonisi yapmayın.\n2. Çıkarken içine ödül gizlenmiş Kong/zeka oyuncağı bırakın.\n3. Önce 5 dakika, sonra 15 dakika yalnız bırakarak kademeli alıştırın.',
+        'never': 'Eve döndüğünüzde eşyayı dağıtmışsa sonradan kızmayın; geçmişte yaptığı hatayı o anla bağlayamaz.',
+        'icon': 'shield',
+        'color': '0xFF3498DB',
+        'category': 'Stres & Korku',
+      },
+      {
+        'title': 'Yabancılara Agresyon & Havlayarak Tepki',
+        'desc': 'Bilinmeyenden veya korkudan kaynaklı savunma davranışıdır. Sabırlı ve pozitif tanıştırma ister.',
+        'steps': '1. Kalabalığa zorlamayın; mesafeyi koruyun.\n2. Yabancıyı gördüğü anda havlamadan önce ödül maması verin ("Yabancı = Güzel şey" algısı).\n3. Yabancı kişiden köpeğe direkt el uzatmamasını rica edin.',
+        'never': 'Tasmayı sertçe çekip korktuğu şeyin üzerine zorla götürmeyin.',
+        'icon': 'shield',
+        'color': '0xFF3498DB',
+        'category': 'Stres & Korku',
+      },
+      {
+        'title': 'Üstüne Atlama',
+        'desc': 'Sevgi gösterisi için atlar; ilgi görmek istediğinde bu davranışı tekrarlar.',
+        'steps': '1. Üstünüze atladığı an arkanızı dönüp kollarınızı bağlayın, göz teması kurmayın.\n2. Dört patisi de yere bastığı saniye dönüp sevin ve ödüllendirin.',
+        'never': 'Atlarken dizinizle itmeyin veya ellerinizle sevmeyin; bunu oyun ve ödül sanır.',
+        'icon': 'front_hand_rounded',
+        'color': '0xFF9B59B6',
+        'category': 'Alışkanlık',
+      },
     ],
     'Kedi': [
-      {'title': 'Eşyaları Tırmalama', 'desc': 'Kediler eski tırnak kabuğunu atmak için tırmalamak zorundadır. Koltuk kenarlarına tırmalama tahtası koyup catnip sıkın.', 'icon': 'front_hand_rounded', 'color': '0xFF9B59B6', 'category': 'İçgüdü'},
-      {'title': 'Gece Enerjisi (Zoomies)', 'desc': 'Gece sizi uyutmasını istemiyorsanız, uyumadan hemen önce olta oyuncakla 15 dakika yorup ardından yaş mama verin; doyan kedi mışıl mışıl uyur.', 'icon': 'nightlight_round', 'color': '0xFF34495E', 'category': 'Uyku Düzeni'},
-      {'title': 'Kum Kabı Dışı Tuvalet', 'desc': 'Kuma gitmiyorsa kumu kirlidir, kokulu kumdan rahatsızdır ya da idrar yolu enfeksiyonu olabilir. Kumu her gün temizleyin ve veterinerinize danışın.', 'icon': 'cleaning_services', 'color': '0xFF16A085', 'category': 'Tuvalet'},
+      {
+        'title': 'Eşyaları & Koltuğu Tırmalama',
+        'desc': 'Kediler eski tırnak kabuğunu atmak, gerinmek ve bölgesini işaretlemek için tırmalamak zorundadır.',
+        'steps': '1. Tırmaladığı koltuk köşesinin tam önüne dikey tırmalama direği koyun.\n2. Direğe kedi nanesi (catnip) sürün veya olta oyuncakla direğe tırmanmasını sağlayın.\n3. Koltuğu geçici olarak çift taraflı bant veya örtüyle kapatın.',
+        'never': 'Kedinin patisini zorla direğe sürtmeyin veya tırnaklarını söktürmeyin.',
+        'icon': 'front_hand_rounded',
+        'color': '0xFF9B59B6',
+        'category': 'Alışkanlık',
+      },
+      {
+        'title': 'Oyun Sırasında El/Ayak Isırma',
+        'desc': 'Özellikle yavru kedilerde avcılık içgüdüsüyle elleri ve ayakları oyuncak sanma davranışıdır.',
+        'steps': '1. Isırdığı an elinizi tamamen hareketsiz bırakın ve yüksek sesle "Ah!" deyin.\n2. Dikkati dağıldığında hemen önüne peluş veya olta oyuncak uzatın.\n3. Avcılık enerjisini günde 2 kez 15 dakikalık olta oyunlarıyla atın.',
+        'never': 'Çıplak elinizle kediyi güreştirip oyun oynamayın.',
+        'icon': 'pets',
+        'color': '0xFFE74C3C',
+        'category': 'Alışkanlık',
+      },
+      {
+        'title': 'Gece Enerjisi (Zoomies)',
+        'desc': 'Kediler alacakaranlık avcısıdır; gündüz uyuyup gece koşturmaları doğal biyolojik saatleridir.',
+        'steps': '1. Uyumadan 30 dk önce olta oyuncakla 15-20 dakika yorun (Avlanma).\n2. Oyunun hemen ardından ana yaş/kuru mama öğününü verin (Yeme).\n3. Karnı doyan kedi kendini temizleyip sabaha kadar uyur.',
+        'never': 'Gece miyavladığında kalkıp mama vermeyin; bunu alışkanlığa çevirir.',
+        'icon': 'nightlight_round',
+        'color': '0xFF34495E',
+        'category': 'Tuvalet & Düzen',
+      },
+      {
+        'title': 'Kum Kabı Dışı Tuvalet',
+        'desc': 'Kuma gitmiyorsa kum kirlidir, yeri gürültülüdür veya idrar yolu enfeksiyonu vardır.',
+        'steps': '1. Kumu günde 1-2 kez temizleyin; çamaşır makinesi gibi gürültülü yerlerden uzaklaştırın.\n2. Evde kedi sayısı + 1 kadar kum kabı bulundurun.\n3. Sürekli devam ederse idrar yolu enfeksiyonu için veterinere gidin.',
+        'never': 'Kedinin burnunu yaptığı yere sokmayın; bu sadece korku ve saklanma yaratır.',
+        'icon': 'cleaning_services',
+        'color': '0xFF16A085',
+        'category': 'Tuvalet & Düzen',
+      },
     ],
     'Kuş': [
-      {'title': 'Kafes İçinde Çırpınma', 'desc': 'Ani hareketler, yüksek ses veya gece karanlığı korkutur. Kafesin arkasını duvara yaslayın ve geceleri üzerini ince bir örtüyle hafifçe örtün.', 'icon': 'pets', 'color': '0xFFE74C3C', 'category': 'Stres'},
-      {'title': 'Sürekli Çığlık Atma', 'desc': 'İlgi veya kafesten çıkmak istiyordur. Bağırdığında yanına gitmeyin (bağırmayı ilgi sanır); sessizleştiğinde yanına gidip ödüllendirin.', 'icon': 'front_hand_rounded', 'color': '0xFF3498DB', 'category': 'İletişim'},
+      {
+        'title': 'Kafes İçinde Çırpınma (Gece Korkusu)',
+        'desc': 'Ani hareketler, yüksek ses veya zifiri karanlık kuşlarda panik yaratır.',
+        'steps': '1. Kafesin bir kenarını mutlaka duvara yaslayın (arkadan tehdit hissetmesin).\n2. Geceleri kafesi ince, hava alan bir örtüyle yarım örtün; odada çok hafif bir gece lambası bırakın.',
+        'never': 'Karanlıkta aniden kafese elinizi sokmayın.',
+        'icon': 'pets',
+        'color': '0xFFE74C3C',
+        'category': 'Stres & Korku',
+      },
+      {
+        'title': 'Sürekli Çığlık Atma',
+        'desc': 'İlgi çekmek veya kafesten çıkmak için bağırır.',
+        'steps': '1. Bağırdığı anda odaya girmeyin ve konuşmayın.\n2. 5 saniye sessizleştiği anda yanına gidip ödül (dal darı) verin.',
+        'never': 'Susması için kafese vurmayın veya üzerine bağırmayın.',
+        'icon': 'front_hand_rounded',
+        'color': '0xFF3498DB',
+        'category': 'İletişim',
+      },
+      {
+        'title': 'Ele Alıştırma & Isırma',
+        'desc': 'Güven duymadığı ele karşı gagasını savunma amaçlı kullanır.',
+        'steps': '1. İlk 1 hafta elinizi kafese sokmadan dışarıdan yumuşak sesle konuşun.\n2. Parmak yerine elinizin üzerinde dal darı tutarak kendi gelmesini bekleyin.',
+        'never': 'Kafes içinde kovalayıp avuçlayarak tutmayın.',
+        'icon': 'pets',
+        'color': '0xFF2ECC71',
+        'category': 'Alışkanlık',
+      },
     ],
     'Tavşan': [
-      {'title': 'Ayak Vurma (Thumping)', 'desc': 'Arka ayağını sertçe yere vurması tehlike hissettiğini veya bir şeye çok kızdığını gösterir. Ortamı sakinleştirin ve onu kendi haline bırakın.', 'icon': 'pets', 'color': '0xFFE74C3C', 'category': 'İletişim'},
-      {'title': 'Kablo & Halı Kemirme', 'desc': 'Dişleri sürekli uzadığı için sert şeyleri kemirmek zorundadır. Elma dalı ve hasır kemirme matları vererek mobilyaları koruyun.', 'icon': 'pets', 'color': '0xFFF39C12', 'category': 'İçgüdü'},
-      {'title': 'Mutluluk Zıplaması (Binky)', 'desc': 'Havaya sıçrayıp kafasını ve gövdesini kıvırması aşırı mutlu ve güvende olduğunu gösterir, tamamen normal ve harika bir işarettir.', 'icon': 'sentiment_very_satisfied_rounded', 'color': '0xFF2ECC71', 'category': 'Mutluluk'},
+      {
+        'title': 'Ayak Vurma (Thumping)',
+        'desc': 'Arka ayağını sertçe yere vurması tehlike hissettiğini veya bir şeye çok kızdığını gösterir.',
+        'steps': '1. Ortamdaki yüksek sesi veya yabancı kokuyu azaltın.\n2. Saklanma kutusuna geçmesine izin verin ve sakinleşmesini bekleyin.',
+        'never': 'Korktuğunda kucağınıza alıp sıkmayın.',
+        'icon': 'pets',
+        'color': '0xFFE74C3C',
+        'category': 'İletişim',
+      },
+      {
+        'title': 'Kablo & Halı Kemirme',
+        'desc': 'Dişleri ömür boyu uzadığı için kemirmek zorundadır.',
+        'steps': '1. Tüm elektrik kablolarını kablo koruyucu spiral boruya alın.\n2. Önüne elma ağacı dalı, hasır mat ve bol kuru ot koyun.',
+        'never': 'Kabloları açıkta bırakmayın; elektrik çarpması hayati risktir.',
+        'icon': 'pets',
+        'color': '0xFFF39C12',
+        'category': 'Alışkanlık',
+      },
+      {
+        'title': 'Mutluluk Zıplaması (Binky)',
+        'desc': 'Havaya sıçrayıp gövdesini kıvırması aşırı mutlu ve güvende olduğunu gösterir.',
+        'steps': '1. Kaymayan halı/kilim üzerinde koşabileceği güvenli alan açın.\n2. Bu hareket tamamen normal ve harika bir mutluluk işaretidir.',
+        'never': 'Kaygan parkede koşturmayın (eklem sakatlanması olabilir).',
+        'icon': 'sentiment_very_satisfied_rounded',
+        'color': '0xFF2ECC71',
+        'category': 'İletişim',
+      },
     ],
     'Hamster': [
-      {'title': 'Kafes Tellerini Kemirme', 'desc': 'Kafesi çok küçük olduğunda veya sıkıldığında telleri kemirir. Daha büyük tabanlı bir kafes ve kalın talaş katmanı sağlayın.', 'icon': 'pets', 'color': '0xFFF39C12', 'category': 'Stres'},
-      {'title': 'Gündüzleri Uyumama', 'desc': 'Hamsterlar gececil (nocturnal) canlılardır. Gündüz uyurken onu uyandırmak ısırmasına ve ciddi strese yol açar, akşamları ilgilenin.', 'icon': 'nightlight_round', 'color': '0xFF34495E', 'category': 'Biyolojik Saat'},
+      {
+        'title': 'Kafes Tellerini Kemirme',
+        'desc': 'Kafesi çok küçük olduğunda veya sıkıldığında stres kaynaklı telleri kemirir.',
+        'steps': '1. En az 80x50 cm tabanlı kafes ve en az 15 cm kalınlıkta talaş/yataklık sağlayın.\n2. Diş törpüsü için kemirme ahşabı ve koşu çarkı (en az 20-28 cm) ekleyin.',
+        'never': 'Küçük plastik silindir tekerlekler kullanmayın (omurgayı büker).',
+        'icon': 'pets',
+        'color': '0xFFF39C12',
+        'category': 'Stres & Korku',
+      },
+      {
+        'title': 'Gündüz Uyandırılınca Isırma',
+        'desc': 'Hamsterlar gececil canlılardır. Gündüz derin uykudayken uyandırılmak korku ve ısırma yaratır.',
+        'steps': '1. Sadece akşam uyanıp dışarı çıktığında elinize ödül koyarak yaklaşın.\n2. Yuvasını temizlemeniz gerektiğinde uyanık olduğu akşam saatini bekleyin.',
+        'never': 'Gündüz uyurken yuvasını bozup zorla uyandırmayın.',
+        'icon': 'nightlight_round',
+        'color': '0xFF34495E',
+        'category': 'Tuvalet & Düzen',
+      },
     ],
     'Balık': [
-      {'title': 'Su Yüzeyinde Hava Alma', 'desc': 'Balıklar su yüzeyinde ağızlarını açıp kapıyorsa sudaki oksijen bitmiş veya su aşırı kirlenmiştir. Hava motorunu kontrol edin ve derhal %30 su değişimi yapın.', 'icon': 'water_rounded', 'color': '0xFFE74C3C', 'category': 'Hayati Uyarı'},
-      {'title': 'Akvaryum Dibinde Hareketsizlik', 'desc': 'Isıtıcı arızası nedeniyle su soğumuş olabilir veya nitrat zehirlenmesi başlamıştır. Su sıcaklığını ve filtre akışını kontrol edin.', 'icon': 'thermostat_rounded', 'color': '0xFF3498DB', 'category': 'Sağlık'},
+      {
+        'title': 'Su Yüzeyinde Hava Alma',
+        'desc': 'Sudaki oksijen bitmiş veya amonyak/nitrit zehirlenmesi başlamıştır.',
+        'steps': '1. Hava motoru ve filtrenin çalıştığından emin olun.\n2. Derhal dinlenmiş, aynı ısıdaki suyla %30 kısmi su değişimi yapın.',
+        'never': 'Akvaryum suyunu bir anda %100 değiştirmeyin; yararlı bakterileri öldürürsünüz.',
+        'icon': 'water_rounded',
+        'color': '0xFFE74C3C',
+        'category': 'Sağlık & Uyarı',
+      },
+      {
+        'title': 'Akvaryum Dibinde Hareketsizlik',
+        'desc': 'Su soğumuş olabilir veya su kalitesi bozulmuştur.',
+        'steps': '1. Isıtıcıyı kontrol edin (tropikal balıklar için genelde 24-26°C).\n2. Yemlemeyi 1 gün durdurup filtreyi temizleyin (akvaryum suyuyla).',
+        'never': 'Filtre süngerini musluk suyuyla/sabunla yıkamayın.',
+        'icon': 'thermostat_rounded',
+        'color': '0xFF3498DB',
+        'category': 'Sağlık & Uyarı',
+      },
     ],
     'Diğer': [
-      {'title': 'Yeni Eve Alışma', 'desc': 'İlk günler karanlık ve sessiz yerlere saklanmak isterler. Zorlamayın, suyunu ve yemini bırakıp güven kazanmasını bekleyin.', 'icon': 'shield', 'color': '0xFF95A5A6', 'category': 'Uyum'},
+      {
+        'title': 'Yeni Eve Alışma',
+        'desc': 'İlk günler karanlık ve sessiz yerlere saklanmak isterler.',
+        'steps': '1. İlk 3 gün dokunmadan sadece suyunu ve yemini tazeleyin.\n2. Yanında sakin ses tonuyla konuşarak varlığınıza alışmasını bekleyin.',
+        'never': 'Saklandığı yerden zorla çekip çıkarmayın.',
+        'icon': 'shield',
+        'color': '0xFF95A5A6',
+        'category': 'Stres & Korku',
+      },
     ]
   };
 
@@ -233,9 +406,51 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
               ),
               SizedBox(height: 10.h),
               Text(appLang.translateBehaviorTitle(guide['title'] ?? ''), style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark)),
-              SizedBox(height: 14.h),
-              Text(appLang.translateBehaviorDesc(guide['title'] ?? '', guide['desc'] ?? ''), style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade800, height: 1.5)),
-              SizedBox(height: 24.h),
+              SizedBox(height: 12.h),
+              Text(appLang.translateBehaviorDesc(guide['title'] ?? '', guide['desc'] ?? ''), style: TextStyle(fontSize: 13.5.sp, color: Colors.grey.shade800, height: 1.5)),
+              if ((guide['steps'] ?? '').isNotEmpty) ...[
+                SizedBox(height: 14.h),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(14.w),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F8F5),
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(color: const Color(0xFF16A085).withValues(alpha: 0.25)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        appLang.translateDynamic('Adım Adım Ne Yapmalısınız?'),
+                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0E6251)),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        appLang.translateDynamic(guide['steps']!),
+                        style: TextStyle(fontSize: 12.5.sp, color: AppTheme.textDark, height: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if ((guide['never'] ?? '').isNotEmpty) ...[
+                SizedBox(height: 10.h),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(12.w),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(color: Colors.red.shade200),
+                  ),
+                  child: Text(
+                    '⚠️ ${appLang.translateDynamic('Asla Yapmayın:')} ${appLang.translateDynamic(guide['never']!)}',
+                    style: TextStyle(fontSize: 12.sp, color: Colors.red.shade900, fontWeight: FontWeight.w600, height: 1.4),
+                  ),
+                ),
+              ],
+              SizedBox(height: 20.h),
               SizedBox(
                 width: double.infinity,
                 height: 48.h,
@@ -268,7 +483,10 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
     if (_activeCategoryTab != 'Seçili Dost') {
       guideKey = _activeCategoryTab;
     }
-    final guides = _behaviorGuides[guideKey] ?? _behaviorGuides['Diğer'] ?? [];
+    final allGuides = _behaviorGuides[guideKey] ?? _behaviorGuides['Diğer'] ?? [];
+    final guides = _activeTopicTab == 'Tümü'
+        ? allGuides
+        : allGuides.where((g) => g['category'] == _activeTopicTab).toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -327,11 +545,25 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
               Text(AppLanguage.of(context).translate('behavior_guides_title'), style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark)),
               SizedBox(height: 10.h),
               _buildCategoryTabs(),
+              SizedBox(height: 8.h),
+              _buildTopicFilterChips(),
               SizedBox(height: 14.h),
-              ...guides.map((g) => Padding(
-                padding: EdgeInsets.only(bottom: 12.0.h),
-                child: _buildGuideCard(g),
-              )).toList(),
+              if (guides.isEmpty)
+                Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 18.h),
+                    child: Text(
+                      AppLanguage.of(context).translateDynamic('Bu konuda henüz rehber bulunmuyor, Tümü sekmesine bakabilirsiniz.'),
+                      style: TextStyle(color: Colors.grey, fontSize: 12.5.sp),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              else
+                ...guides.map((g) => Padding(
+                  padding: EdgeInsets.only(bottom: 12.0.h),
+                  child: _buildGuideCard(g),
+                )),
               SizedBox(height: 20.h),
               const PatiBannerAdWidget(),
               SizedBox(height: 30.h),
@@ -367,6 +599,38 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
               backgroundColor: Colors.white,
               onSelected: (s) {
                 if (s) setState(() => _activeCategoryTab = cat);
+              },
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildTopicFilterChips() {
+    final appLang = AppLanguage.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: _topics.map((t) {
+          final isSel = _activeTopicTab == t;
+          return Padding(
+            padding: EdgeInsets.only(right: 8.w),
+            child: ChoiceChip(
+              label: Text(
+                appLang.translateDynamic(t),
+                style: TextStyle(
+                  color: isSel ? Colors.white : const Color(0xFF0E6251),
+                  fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                  fontSize: 11.5.sp,
+                ),
+              ),
+              selected: isSel,
+              selectedColor: const Color(0xFF0E6251),
+              backgroundColor: const Color(0xFFE8F8F5),
+              onSelected: (s) {
+                if (s) setState(() => _activeTopicTab = t);
               },
             ),
           );
