@@ -185,31 +185,60 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
     }
 
     .btn-store {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 14px 26px;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 15px;
+      gap: 13px;
+      padding: 11px 22px;
+      border-radius: 14px;
       text-decoration: none;
+      text-align: left;
       transition: transform 0.2s, box-shadow 0.2s;
     }
 
+    .btn-store svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .btn-store-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .btn-store-sub {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .btn-store-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
     .btn-apple {
-      background: #111827;
-      color: white;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
 
     .btn-google {
-      background: #FFFBEB;
-      color: #1B5E20;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-google .btn-store-sub {
+      color: #475569;
+      opacity: 1;
     }
 
     .btn-store:hover {
@@ -447,8 +476,27 @@
         <span class="pet-pill">🐠 Balık</span>
       </div>
       <div class="store-buttons">
-        <a href="https://apps.apple.com/app/id6833002934" target="_blank" class="btn-store btn-apple"> App Store'dan İndir</a>
-        <a href="#support" class="btn-store btn-google">▶ Google Play Yakında / Destek</a>
+        <a href="https://apps.apple.com/app/id6833002934" target="_blank" rel="noopener" class="btn-store btn-apple">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+          </svg>
+          <span class="btn-store-text">
+            <span class="btn-store-sub">iOS için indir</span>
+            <span class="btn-store-title">App Store</span>
+          </span>
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=com.patirehber.app" target="_blank" rel="noopener" class="btn-store btn-google">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.78 1.78 0 0 1-.46-1.204V3.018c0-.464.175-.893.46-1.204z"/>
+            <path fill="#34A853" d="M17.204 8.589L13.793 12l3.411 3.411 3.854-2.192c.85-.483.85-1.955 0-2.438l-3.854-2.192z"/>
+            <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.411 3.411-11.61 6.605c-.75.426-1.565.34-1.984.17z"/>
+            <path fill="#EA4335" d="M17.204 8.589L5.594 1.984c-.75-.426-1.565-.34-1.984-.17L13.793 12l3.411-3.411z"/>
+          </svg>
+          <span class="btn-store-text">
+            <span class="btn-store-sub">Android için indir</span>
+            <span class="btn-store-title">Google Play</span>
+          </span>
+        </a>
       </div>
     </div>
   </section>
