@@ -6,6 +6,7 @@ import '../../localization/app_language.dart';
 import '../../widgets/responsive_center.dart';
 import '../../services/ad_service.dart';
 import '../../services/symptom_analysis_service.dart';
+import '../../widgets/page_guide_button.dart';
 
 class DiseaseSymptomsScreen extends StatefulWidget {
   @override
@@ -15,7 +16,6 @@ class DiseaseSymptomsScreen extends StatefulWidget {
 class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
   int _selectedPetIndex = 0;
   final Set<String> _selectedSymptomIds = {};
-  String _symptomFilterCategory = 'Tümü';
   String _guidePetTab = 'Seçili Dost';
   String _guideTopicTab = 'Tümü';
 
@@ -328,6 +328,7 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'symptoms'),
       ],
     );
   }
@@ -587,9 +588,6 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
 
   Widget _buildInteractiveSymptomAnalyzer(String petName, String petType) {
     final appLang = AppLanguage.of(context);
-    final filteredOptions = _symptomFilterCategory == 'Tümü'
-        ? SymptomAnalysisService.allSymptoms
-        : SymptomAnalysisService.allSymptoms.where((s) => s.category == _symptomFilterCategory).toList();
     final matches = SymptomAnalysisService.analyzeSymptoms(
       selectedIds: _selectedSymptomIds,
       petType: petType,
@@ -629,7 +627,7 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      appLang.translateDynamic('$petName dostunuzda gördüğünüz belirtileri seçin, olası hastalıkları hemen görün.'),
+                      '$petName ${appLang.translateDynamic('dostunuzda sorun gördüğünüz bölgenin penceresini açıp belirtileri seçin:')}',
                       style: TextStyle(fontSize: 11.5.sp, color: AppTheme.textLight),
                     ),
                   ],
@@ -646,86 +644,148 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
             ],
           ),
           SizedBox(height: 12.h),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Row(
-              children: SymptomAnalysisService.symptomCategories.map((cat) {
-                final isSel = _symptomFilterCategory == cat;
-                return Padding(
-                  padding: EdgeInsets.only(right: 8.w),
-                  child: ChoiceChip(
-                    label: Text(
-                      appLang.translateDynamic(cat),
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
-                        color: isSel ? Colors.white : AppTheme.textDark,
+          ...SymptomAnalysisService.symptomCategoryList.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final meta = entry.value;
+            final catOptions = SymptomAnalysisService.allSymptoms
+                .where((s) => s.category == meta.name)
+                .toList();
+            final selectedInCat = catOptions.where((s) => _selectedSymptomIds.contains(s.id)).length;
+
+            return Container(
+              margin: EdgeInsets.only(bottom: 10.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FBFD),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: selectedInCat > 0
+                      ? meta.color.withValues(alpha: 0.55)
+                      : Colors.grey.shade200,
+                  width: selectedInCat > 0 ? 1.4 : 1.0,
+                ),
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  initiallyExpanded: idx == 0,
+                  tilePadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
+                  childrenPadding: EdgeInsets.only(left: 12.w, right: 12.w, bottom: 12.h),
+                  leading: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: meta.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Icon(meta.icon, color: meta.color, size: 20),
+                  ),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          appLang.translateDynamic(meta.name),
+                          style: TextStyle(
+                            fontSize: 13.5.sp,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                      ),
+                      if (selectedInCat > 0)
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2E7D32),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Text(
+                            '$selectedInCat ${appLang.translateDynamic('seçili')}',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 8.w,
+                        runSpacing: 8.h,
+                        children: catOptions.map((opt) {
+                          final isSelected = _selectedSymptomIds.contains(opt.id);
+                          return FilterChip(
+                            avatar: Icon(
+                              opt.icon,
+                              size: 16,
+                              color: isSelected ? Colors.white : meta.color,
+                            ),
+                            label: Text(
+                              appLang.translateDynamic(opt.label),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                color: isSelected ? Colors.white : AppTheme.textDark,
+                              ),
+                            ),
+                            selected: isSelected,
+                            selectedColor: const Color(0xFF2E7D32),
+                            backgroundColor: Colors.white,
+                            checkmarkColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14.r),
+                              side: BorderSide(
+                                color: isSelected ? const Color(0xFF2E7D32) : Colors.grey.shade300,
+                              ),
+                            ),
+                            onSelected: (val) {
+                              setState(() {
+                                if (val) {
+                                  _selectedSymptomIds.add(opt.id);
+                                } else {
+                                  _selectedSymptomIds.remove(opt.id);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
                       ),
                     ),
-                    selected: isSel,
-                    selectedColor: const Color(0xFF1B5E20),
-                    backgroundColor: Colors.grey.shade100,
-                    onSelected: (s) {
-                      if (s) setState(() => _symptomFilterCategory = cat);
-                    },
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          SizedBox(height: 12.h),
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 8.h,
-            children: filteredOptions.map((opt) {
-              final isSelected = _selectedSymptomIds.contains(opt.id);
-              return FilterChip(
-                avatar: Icon(
-                  opt.icon,
-                  size: 16,
-                  color: isSelected ? Colors.white : const Color(0xFF1B5E20),
+                  ],
                 ),
-                label: Text(
-                  appLang.translateDynamic(opt.label),
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                    color: isSelected ? Colors.white : AppTheme.textDark,
-                  ),
-                ),
-                selected: isSelected,
-                selectedColor: const Color(0xFF2E7D32),
-                backgroundColor: const Color(0xFFF6F8FA),
-                checkmarkColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                  side: BorderSide(
-                    color: isSelected ? const Color(0xFF2E7D32) : Colors.grey.shade300,
-                  ),
-                ),
-                onSelected: (val) {
-                  setState(() {
-                    if (val) {
-                      _selectedSymptomIds.add(opt.id);
-                    } else {
-                      _selectedSymptomIds.remove(opt.id);
-                    }
-                  });
-                },
-              );
-            }).toList(),
-          ),
+              ),
+            );
+          }),
           if (matches.isNotEmpty) ...[
             SizedBox(height: 16.h),
             Divider(color: Colors.grey.shade200),
             SizedBox(height: 10.h),
-            Text(
-              appLang.translateDynamic('Olası Durumlar & Yapmanız Gerekenler (${matches.length})'),
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    '${appLang.translateDynamic('Olası Durumlar & Yapmanız Gerekenler')} (${matches.length})',
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    '${_selectedSymptomIds.length} ${appLang.translateDynamic('belirti seçili')}',
+                    style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1B5E20)),
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 10.h),
-            ...matches.take(4).map((entry) => _buildAnalysisResultCard(entry.key, petName)),
+            ...matches.map((entry) => _buildAnalysisResultCard(entry.key, petName)),
             SizedBox(height: 6.h),
             Container(
               padding: EdgeInsets.all(10.w),
@@ -750,6 +810,10 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
         .where((s) => _selectedSymptomIds.contains(s.id))
         .map((s) => s.label)
         .join(', ');
+    final matchedSymptoms = SymptomAnalysisService.allSymptoms
+        .where((s) => match.symptomIds.contains(s.id) && _selectedSymptomIds.contains(s.id))
+        .map((s) => appLang.translateDynamic(s.label))
+        .toList();
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -784,6 +848,13 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
               ),
             ],
           ),
+          if (matchedSymptoms.isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            Text(
+              '${appLang.translateDynamic('Eşleşen belirtiler')}: ${matchedSymptoms.join(', ')}',
+              style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w700, color: match.urgencyColor),
+            ),
+          ],
           SizedBox(height: 8.h),
           Text(
             appLang.translateDynamic(match.summary),

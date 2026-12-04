@@ -10,6 +10,7 @@ import 'medication_tracking_screen.dart';
 import 'disease_symptoms_screen.dart';
 import 'emergency_screen.dart';
 import '../../services/ad_service.dart';
+import '../../widgets/page_guide_button.dart';
 
 class HealthDashboardScreen extends StatefulWidget {
   @override
@@ -127,6 +128,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'health'),
       ],
     );
   }

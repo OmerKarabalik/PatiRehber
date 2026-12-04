@@ -168,6 +168,13 @@ class _NutritionTeachingSectionState extends State<NutritionTeachingSection> {
         'benefit': 'Su ve vitamin ihtiyacını karşılar, şekersiz doğal lif sağlar.',
       },
       {
+        'category': 'Ödül & Takviye',
+        'title': 'Kuru Elma Dalı & Meyve Ödülü',
+        'how': 'Havuç, çilek veya çekirdeksiz elmadan çok ince 1 dilim verin; kemirme ihtiyacı için doğal elma/armut dalı sunun.',
+        'amount': 'Haftada 2 kez küçük bir ödül dilimi (şekerli gıdalar ishal yapar).',
+        'benefit': 'Diş sağlığını destekler ve eğitim/ele alıştırmada güvenli ödül olur.',
+      },
+      {
         'category': 'Yaşa Göre',
         'title': 'Yavru (Yonca) vs Yetişkin (Timothy) Otu',
         'how': '6 aydan küçük yavru tavşanlara büyüme için yonca (alfalfa) otu; 6 aydan büyüklere böbrek taşını önlemek için Timothy/çayır otu verin.',
@@ -197,6 +204,13 @@ class _NutritionTeachingSectionState extends State<NutritionTeachingSection> {
         'amount': '2-3 günde 1 küçük parça.',
         'benefit': 'Vitamin desteği verir; sulu gıdaların fazlası ıslak kuyruk ishali yapabileceği için az verilir.',
       },
+      {
+        'category': 'Ödül & Takviye',
+        'title': 'Tuzsuz Ay Çekirdeği & Kurutulmuş Un Kurdu',
+        'how': 'Elinizden tuzsuz/kavrulmamış ay çekirdeği veya kurutulmuş un kurdu uzatarak güven bağını güçlendirin.',
+        'amount': 'Günde 1-2 adet çekirdek (yağlı tohumların fazlası obezite yapar).',
+        'benefit': 'Hem protein/E vitamini sağlar hem de hamsterın elinize alışmasını hızlandırır.',
+      },
     ],
     'Balık': [
       {
@@ -212,6 +226,13 @@ class _NutritionTeachingSectionState extends State<NutritionTeachingSection> {
         'how': '1 adet bezelyeyi haşlayıp dış kabuğunu soyun ve minicik parçalara bölüp verin.',
         'amount': 'Haftada 1 kez.',
         'benefit': 'Kabızlığı ve yüzme kesesi dengesizliğini doğal olarak çözer.',
+      },
+      {
+        'category': 'Ödül & Takviye',
+        'title': 'Dondurulmuş / Kurutulmuş Artemia & Kan Kurdu',
+        'how': 'Etçil veya hepçil akvaryum balıklarına haftada 1 kez az miktarda artemia/su piresi verin.',
+        'amount': 'Haftada 1 kez (2 dakikada bitecek kadar).',
+        'benefit': 'Balıkların doğal renklerini canlandırır ve üreme/bağışıklık kondisyonunu artırır.',
       },
     ],
   };
@@ -248,7 +269,7 @@ class _NutritionTeachingSectionState extends State<NutritionTeachingSection> {
                     style: TextStyle(fontSize: 16.5.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
                   ),
                   Text(
-                    appLang.translateDynamic('${widget.selectedPetName} için çeşit çeşit tarif, porsiyon ve yedirme rehberi'),
+                    '${widget.selectedPetName} ${appLang.translateDynamic('için çeşit çeşit tarif, porsiyon ve yedirme rehberi')}',
                     style: TextStyle(fontSize: 11.5.sp, color: AppTheme.textLight),
                   ),
                 ],

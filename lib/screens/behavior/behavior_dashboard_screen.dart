@@ -4,6 +4,8 @@ import '../../models/global_state.dart';
 import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../services/ad_service.dart';
+import '../../widgets/responsive_center.dart';
+import '../../widgets/page_guide_button.dart';
 
 class BehaviorDashboardScreen extends StatefulWidget {
   @override
@@ -491,9 +493,10 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
+        child: ResponsiveCenter(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -569,6 +572,7 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
               SizedBox(height: 30.h),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -677,6 +681,7 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'behavior'),
       ],
     );
   }

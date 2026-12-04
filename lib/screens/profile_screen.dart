@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../localization/app_language.dart';
+import '../widgets/page_guide_button.dart';
 import '../models/global_state.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
@@ -234,6 +235,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           appLang.translate('profile'),
           style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w900, fontSize: 18.sp),
         ),
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 12.w),
+            child: const Center(child: PageGuideButton(pageKey: 'profile')),
+          ),
+        ],
       ),
       body: ResponsiveCenter(
         child: SingleChildScrollView(

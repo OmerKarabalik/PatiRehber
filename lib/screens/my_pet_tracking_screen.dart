@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../localization/app_language.dart';
+import '../widgets/page_guide_button.dart';
 import '../models/global_state.dart';
 import '../theme/app_theme.dart';
 import 'health/vaccine_schedule_screen.dart';
@@ -697,6 +698,10 @@ class _MyPetTrackingScreenState extends State<MyPetTrackingScreen> {
           ),
           centerTitle: true,
           actions: [
+            Padding(
+              padding: EdgeInsets.only(right: 2.w),
+              child: const Center(child: PageGuideButton(pageKey: 'my_pet')),
+            ),
             IconButton(
               icon: const Icon(Icons.add_circle_outline_rounded, color: AppTheme.primary, size: 28),
               tooltip: appLang.translate('add'),
@@ -757,6 +762,10 @@ class _MyPetTrackingScreenState extends State<MyPetTrackingScreen> {
         ),
         centerTitle: true,
         actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 4.w),
+            child: const Center(child: PageGuideButton(pageKey: 'my_pet')),
+          ),
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.primary, size: 26),
             tooltip: appLang.translate('pdf_view_print'),

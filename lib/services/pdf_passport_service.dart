@@ -549,7 +549,7 @@ class PdfPassportService {
   }) {
     final petName = pet['name']?.toString() ?? 'Dostum';
     final appLang = AppLanguage.of(context, listen: false);
-    final pdfPrice = appLang.priceSinglePdf;
+    final proPrice = appLang.pricePatiPlus;
 
     // PatiPlus Destekçisi ise reklam/ödül penceresini atlayıp doğrudan aç
     if (GlobalState.isPatiPlus) {
@@ -679,27 +679,58 @@ class PdfPassportService {
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
-              // Button 2: PatiPlus PRO (Ad-free & Instant PDF)
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(bottomSheetCtx);
-                    PatiPlusSheet.show(context);
-                  },
-                  icon: const Icon(Icons.bolt_rounded, color: Color(0xFFE67E22), size: 22),
-                  label: Text(
-                    appLang.translate('pdf_support_dev_btn').replaceAll('{price}', pdfPrice),
-                    style: const TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.w800, fontSize: 13),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFE67E22), width: 1.3),
-                    backgroundColor: const Color(0xFFFFF8E1),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
+              // PatiPlus PRO Bilgilendirme Kutusu
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFF39C12).withValues(alpha: 0.45)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.workspace_premium_rounded, color: Color(0xFFE67E22), size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            appLang.translateDynamic('PatiPlus PRO ile Beklemeden & Reklamsız Açın'),
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Color(0xFF7E5109)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      appLang.translateDynamic('• Tek seferlik ödeme ile tüm uygulama içi reklamlar ömür boyu kalkar.\n• Tüm evcil dostlarınız için PDF sağlık pasaportlarını video izlemeden anında oluşturursunuz.'),
+                      style: const TextStyle(fontSize: 11, color: Color(0xFF5D4037), height: 1.35),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(bottomSheetCtx);
+                          PatiPlusSheet.show(context);
+                        },
+                        icon: const Icon(Icons.bolt_rounded, color: Color(0xFFE67E22), size: 20),
+                        label: Text(
+                          '${appLang.translateDynamic('PatiPlus PRO\'ya Geç')} ($proPrice • ${appLang.translateDynamic('Ömür Boyu')})',
+                          style: const TextStyle(color: Color(0xFF1B5E20), fontWeight: FontWeight.w800, fontSize: 12.5),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Color(0xFFE67E22), width: 1.3),
+                          backgroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

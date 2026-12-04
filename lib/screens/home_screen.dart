@@ -21,6 +21,7 @@ import 'my_pet_tracking_screen.dart';
 import 'reminders_screen.dart';
 import '../services/pdf_passport_service.dart';
 import '../services/ad_service.dart';
+import '../widgets/page_guide_button.dart';
 
 class _SearchItem {
   final String title;
@@ -219,6 +220,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => RemindersScreen()));
             },
+          ),
+          Padding(
+            padding: EdgeInsets.only(right: 10.w),
+            child: const Center(child: PageGuideButton(pageKey: 'home')),
           ),
         ],
       ),

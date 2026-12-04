@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../localization/app_language.dart';
 import '../models/global_state.dart';
 
 class AdService {
@@ -224,6 +225,7 @@ class AdService {
   static Future<bool> _loadRewardedWithDialog(BuildContext context) async {
     final adUnitId = rewardedAdUnitId;
     if (adUnitId.isEmpty || !context.mounted) return false;
+    final loadingText = AppLanguage.of(context, listen: false).translateDynamic('Kısa video reklam hazırlanıyor...');
 
     bool dialogOpen = true;
     showDialog(
@@ -233,18 +235,18 @@ class AdService {
         canPop: false,
         child: AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          content: const Row(
+          content: Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2.6, color: Color(0xFF1B5E20)),
               ),
-              SizedBox(width: 16),
+              const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  'Kısa video reklam hazırlanıyor...',
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                  loadingText,
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -305,11 +307,14 @@ class AdService {
   }
 
   static void _showAdUnavailableSnackBar(BuildContext context) {
+    final msg = AppLanguage.of(context, listen: false).translateDynamic(
+      'Video reklam şu anda yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.',
+    );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        backgroundColor: Color(0xFFC62828),
-        content: Text('Video reklam şu anda yüklenemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.'),
-        duration: Duration(seconds: 3),
+      SnackBar(
+        backgroundColor: const Color(0xFFC62828),
+        content: Text(msg),
+        duration: const Duration(seconds: 3),
       ),
     );
   }

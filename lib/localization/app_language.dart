@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'guide_translations.dart';
+import 'extra_translations.dart';
 
 class LanguageModel {
   final String code;
@@ -383,6 +384,9 @@ class AppLanguage extends ChangeNotifier {
     if (value == null) return '';
     String str = value.toString().trim();
     if (str.isEmpty || _currentLanguage == 'tr') return str;
+
+    final extraHit = ExtraTranslations.lookup(str, _currentLanguage);
+    if (extraHit != null) return extraHit;
 
     // Direct phrases dictionary
     final dict = {

@@ -6,6 +6,8 @@ import '../../localization/app_language.dart';
 import '../../services/pdf_passport_service.dart';
 import '../../services/ad_service.dart';
 import '../../widgets/responsive_center.dart';
+import '../../widgets/vaccine_teaching_section.dart';
+import '../../widgets/page_guide_button.dart';
 
 class VaccineScheduleScreen extends StatefulWidget {
   @override
@@ -84,9 +86,11 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
     );
   }
 
-  void _showActionModal(BuildContext context, String petName, {int? vaccineIndex}) {
+  void _showActionModal(BuildContext context, String petName, {int? vaccineIndex, String? prefilledTitle}) {
     final appLang = AppLanguage.of(context, listen: false);
-    String initialTitle = vaccineIndex != null ? appLang.translateDynamic(GlobalState.vaccines[petName]![vaccineIndex]['title']) : '';
+    String initialTitle = vaccineIndex != null
+        ? appLang.translateDynamic(GlobalState.vaccines[petName]![vaccineIndex]['title'])
+        : (prefilledTitle != null ? appLang.translateDynamic(prefilledTitle) : '');
     String initialDate = vaccineIndex != null ? appLang.translateDate(GlobalState.vaccines[petName]![vaccineIndex]['date']) : '';
     String status = vaccineIndex != null ? GlobalState.vaccines[petName]![vaccineIndex]['status'] : 'Planlandı';
     if (status == 'Yaklaşan') status = 'Yaklaşıyor';
@@ -278,23 +282,30 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
             style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w900, fontSize: 18.sp),
           ),
           centerTitle: true,
+          actions: [
+            Padding(
+              padding: EdgeInsets.only(right: 12.w),
+              child: const Center(child: PageGuideButton(pageKey: 'vaccines')),
+            ),
+          ],
         ),
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+        body: ResponsiveCenter(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                SizedBox(height: 12.h),
                 Container(
-                  width: 90.r,
-                  height: 90.r,
+                  width: 82.r,
+                  height: 82.r,
                   decoration: BoxDecoration(
                     color: const Color(0xFF27AE60).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.vaccines_rounded, color: Color(0xFF27AE60), size: 45),
+                  child: const Icon(Icons.vaccines_rounded, color: Color(0xFF27AE60), size: 42),
                 ),
-                SizedBox(height: 20.h),
+                SizedBox(height: 16.h),
                 Text(
                   appLang.translateDynamic('Kayıtlı Evcil Dost Bulunamadı'),
                   style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: AppTheme.textDark),
@@ -305,7 +316,7 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13.sp, color: AppTheme.textLight),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 20.h),
                 ElevatedButton.icon(
                   onPressed: _showAddPetModal,
                   icon: const Icon(Icons.add_rounded, color: Colors.white),
@@ -319,6 +330,12 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                   ),
                 ),
+                SizedBox(height: 28.h),
+                const VaccineTeachingSection(
+                  selectedPetType: 'Köpek',
+                  selectedPetName: 'Dostum',
+                ),
+                SizedBox(height: 24.h),
               ],
             ),
           ),
@@ -329,14 +346,16 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
     if (_selectedPetIndex >= GlobalState.pets.length) {
       _selectedPetIndex = 0;
     }
-    final petName = GlobalState.pets[_selectedPetIndex]['name'];
+    final petName = GlobalState.pets[_selectedPetIndex]['name']?.toString() ?? 'Dostum';
+    final petType = GlobalState.pets[_selectedPetIndex]['type']?.toString() ?? 'Köpek';
 
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
+        child: ResponsiveCenter(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.0.w, vertical: 16.0.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -382,9 +401,16 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
               ),
               SizedBox(height: 14.h),
               _buildVaccineList(),
-              SizedBox(height: 20.h),
+              SizedBox(height: 24.h),
+              VaccineTeachingSection(
+                selectedPetType: petType,
+                selectedPetName: petName,
+                onQuickAddVaccine: (title) => _showActionModal(context, petName, prefilledTitle: title),
+              ),
+              SizedBox(height: 24.h),
             ],
           ),
+        ),
         ),
       ),
       bottomNavigationBar: Container(
@@ -442,6 +468,7 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'vaccines'),
         IconButton(
           icon: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF1B5E20), size: 26),
           tooltip: AppLanguage.of(context).translate('pdf_view_print'),
@@ -565,7 +592,8 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
   }
 
   Widget _buildStatsRow() {
-    final petName = GlobalState.pets[_selectedPetIndex]['name'];
+    final petName = GlobalState.pets[_selectedPetIndex]['name']?.toString() ?? 'Dostum';
+    final petType = GlobalState.pets[_selectedPetIndex]['type']?.toString() ?? 'Köpek';
     final vaccines = GlobalState.vaccines[petName] ?? [];
     final appLang = AppLanguage.of(context);
     
@@ -617,7 +645,8 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
 
   Widget _buildNextVaccineCard() {
     final appLang = AppLanguage.of(context);
-    final petName = GlobalState.pets[_selectedPetIndex]['name'];
+    final petName = GlobalState.pets[_selectedPetIndex]['name']?.toString() ?? 'Dostum';
+    final petType = GlobalState.pets[_selectedPetIndex]['type']?.toString() ?? 'Köpek';
     final vaccines = GlobalState.vaccines[petName] ?? [];
     
     // Find next upcoming or planned vaccine
@@ -703,7 +732,8 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
   }
 
   Widget _buildVaccineList() {
-    final petName = GlobalState.pets[_selectedPetIndex]['name'];
+    final petName = GlobalState.pets[_selectedPetIndex]['name']?.toString() ?? 'Dostum';
+    final petType = GlobalState.pets[_selectedPetIndex]['type']?.toString() ?? 'Köpek';
     final vaccines = GlobalState.vaccines[petName] ?? [];
 
     if (vaccines.isEmpty) {

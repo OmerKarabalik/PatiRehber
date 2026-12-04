@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../models/global_state.dart';
 import '../theme/app_theme.dart';
 import '../localization/app_language.dart';
+import '../widgets/page_guide_button.dart';
 import 'health/vet_appointments_screen.dart';
 import 'health/vaccine_schedule_screen.dart';
 import 'health/medication_tracking_screen.dart';
@@ -100,6 +101,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
           AppLanguage.of(context).translate('reminders'),
           style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w900, fontSize: 18.sp),
         ),
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 12.w),
+            child: const Center(child: PageGuideButton(pageKey: 'reminders')),
+          ),
+        ],
       ),
       body: ResponsiveCenter(
         child: SingleChildScrollView(

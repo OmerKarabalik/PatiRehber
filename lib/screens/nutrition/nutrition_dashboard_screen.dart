@@ -5,6 +5,8 @@ import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../services/ad_service.dart';
 import '../../widgets/nutrition_teaching_section.dart';
+import '../../widgets/responsive_center.dart';
+import '../../widgets/page_guide_button.dart';
 
 class NutritionDashboardScreen extends StatefulWidget {
   const NutritionDashboardScreen({Key? key}) : super(key: key);
@@ -1037,9 +1039,10 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        child: ResponsiveCenter(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1070,28 +1073,33 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
 
   Widget _buildEmptyState() {
     final appLang = AppLanguage.of(context);
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
+    return ResponsiveCenter(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: const [PageGuideButton(pageKey: 'nutrition')],
+            ),
             Container(
-              width: 90.r,
-              height: 90.r,
+              width: 82.r,
+              height: 82.r,
               decoration: BoxDecoration(
                 color: const Color(0xFFF39C12).withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.restaurant_rounded, color: Color(0xFFF39C12), size: 46),
+              child: const Icon(Icons.restaurant_rounded, color: Color(0xFFF39C12), size: 42),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 16.h),
             Text(
               appLang.translateDynamic('Henüz Kayıtlı Bir Dostun Yok'),
               style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.w900, color: AppTheme.textDark),
@@ -1103,7 +1111,7 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.sp, color: AppTheme.textLight, height: 1.4),
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 20.h),
             SizedBox(
               width: double.infinity,
               height: 48.h,
@@ -1150,6 +1158,12 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
                 ),
               ),
             ),
+            SizedBox(height: 28.h),
+            const NutritionTeachingSection(
+              selectedPetType: 'Köpek',
+              selectedPetName: 'Dostum',
+            ),
+            SizedBox(height: 24.h),
           ],
         ),
       ),
@@ -1183,6 +1197,7 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'nutrition'),
         if (GlobalState.pets.isNotEmpty)
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: AppTheme.textDark),

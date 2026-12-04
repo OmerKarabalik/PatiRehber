@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
 import '../../services/care_guide_service.dart';
 import '../../services/ad_service.dart';
+import '../../widgets/page_guide_button.dart';
 
 class CareDashboardScreen extends StatefulWidget {
   const CareDashboardScreen({super.key});
@@ -636,6 +637,7 @@ class _CareDashboardScreenState extends State<CareDashboardScreen> {
             ],
           ),
         ),
+        const PageGuideButton(pageKey: 'care'),
       ],
     );
   }
