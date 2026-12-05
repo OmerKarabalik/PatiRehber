@@ -270,6 +270,7 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
     if (!hasPets) {
       return Scaffold(
         backgroundColor: AppTheme.background,
+        bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
         appBar: AppBar(
           backgroundColor: AppTheme.background,
           elevation: 0,
@@ -413,38 +414,42 @@ class _VaccineScheduleScreenState extends State<VaccineScheduleScreen> {
         ),
         ),
       ),
-      bottomNavigationBar: Container(
-        height: 76.h,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 76.h,
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -3),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            height: 52.h,
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => _showActionModal(context, petName),
-              icon: const Icon(Icons.add, color: Colors.white),
+            child: SizedBox(
+              height: 52.h,
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _showActionModal(context, petName),
+                icon: const Icon(Icons.add, color: Colors.white),
               label: Text(
                 AppLanguage.of(context).translate('add_vaccine_btn'),
                 style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2E7D32),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26.r)),
-                elevation: 3,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2E7D32),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26.r)),
+                  elevation: 3,
+                ),
               ),
             ),
           ),
-        ),
+          const SafeArea(top: false, child: PatiBannerAdWidget()),
+        ],
       ),
     );
   }

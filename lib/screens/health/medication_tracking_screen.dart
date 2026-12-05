@@ -190,6 +190,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
     if (!hasPets) {
       return Scaffold(
         backgroundColor: AppTheme.background,
+        bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
         appBar: AppBar(
           backgroundColor: AppTheme.background,
           elevation: 0,
@@ -258,6 +259,7 @@ class _MedicationTrackingScreenState extends State<MedicationTrackingScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: ResponsiveCenter(
           child: SingleChildScrollView(

@@ -1001,6 +1001,7 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
     if (GlobalState.pets.isEmpty) {
       return Scaffold(
         backgroundColor: AppTheme.background,
+        bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
         appBar: AppBar(
           backgroundColor: AppTheme.background,
           elevation: 0,
@@ -1038,6 +1039,7 @@ class _NutritionDashboardScreenState extends State<NutritionDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: ResponsiveCenter(
           child: SingleChildScrollView(

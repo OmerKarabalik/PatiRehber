@@ -257,6 +257,7 @@ class _HealthDashboardScreenState extends State<HealthDashboardScreen> {
             } else if (item['key'] == 'emergency') {
               Navigator.push(context, MaterialPageRoute(builder: (_) => EmergencyScreen()));
             }
+            AdService.onScreenTransition();
           },
           child: _buildGridItem(
             title: item['title'],

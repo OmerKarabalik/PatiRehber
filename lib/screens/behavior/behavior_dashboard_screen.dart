@@ -492,6 +492,7 @@ class _BehaviorDashboardScreenState extends State<BehaviorDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: ResponsiveCenter(
           child: SingleChildScrollView(

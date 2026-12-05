@@ -534,6 +534,7 @@ class _CareDashboardScreenState extends State<CareDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),

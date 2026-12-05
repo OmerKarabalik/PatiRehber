@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../models/global_state.dart';
 import '../../theme/app_theme.dart';
 import '../../localization/app_language.dart';
+import '../../services/ad_service.dart';
 import '../../widgets/responsive_center.dart';
 
 class EmergencyScreen extends StatefulWidget {
@@ -167,6 +168,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: ResponsiveCenter(
           child: SingleChildScrollView(

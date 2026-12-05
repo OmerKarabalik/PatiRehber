@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_theme.dart';
 import '../localization/app_language.dart';
+import '../services/ad_service.dart';
 
 class SitterSearchScreen extends StatefulWidget {
   const SitterSearchScreen({super.key});
@@ -121,6 +122,7 @@ class _SitterSearchScreenState extends State<SitterSearchScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       appBar: AppBar(
         title: Text(appLang.translate('clinics')),
       ),

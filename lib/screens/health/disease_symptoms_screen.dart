@@ -164,6 +164,7 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
                               }
                             });
                             Navigator.pop(context);
+                            AdService.onActionCompleted();
                           }
                         },
                         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2ECC71), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r))),
@@ -198,6 +199,7 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      bottomNavigationBar: const SafeArea(top: false, child: PatiBannerAdWidget()),
       body: SafeArea(
         child: ResponsiveCenter(
           child: SingleChildScrollView(
@@ -912,6 +914,7 @@ class _DiseaseSymptomsScreenState extends State<DiseaseSymptomsScreen> {
                     content: Text(appLang.translateDynamic('Analiz sonucu belirti takibinize kaydedildi.')),
                   ),
                 );
+                AdService.onActionCompleted();
               },
               icon: const Icon(Icons.bookmark_add_rounded, size: 16),
               label: Text(

@@ -20,11 +20,11 @@ class AdService {
 
   // Smart Anti-Annoyance Frequency Capping
   static int _completedActionCount = 0;
-  static const int actionThreshold = 2; // 2 işlemde bir (aşı, randevu vb.)
+  static const int actionThreshold = 1; // Her önemli işlemde (cooldown uygun ise)
   static int _transitionCount = 0;
-  static const int transitionThreshold = 3; // 3 sayfa geçişinde bir
+  static const int transitionThreshold = 1; // Her modül/sayfa geçişinde (cooldown uygun ise)
   static DateTime? _lastInterstitialShownTime;
-  static const Duration cooldownDuration = Duration(seconds: 90); // İki tam ekran reklam arası en az 90 sn
+  static const Duration cooldownDuration = Duration(seconds: 35); // İki tam ekran reklam arası en az 35 sn
 
   // --- REKLAM BİRİM KODLARI (AD UNIT IDS) ---
   // Android App ID: ca-app-pub-5160530830178108~7553810435
@@ -348,6 +348,45 @@ class AdService {
     );
   }
 
+  static void _showInterstitialIfReady({
+    required bool meetsThreshold,
+    required VoidCallback onResetCounter,
+    required String debugLabel,
+    VoidCallback? onFinished,
+  }) {
+    final now = DateTime.now();
+    final bool meetsCooldown = _lastInterstitialShownTime == null ||
+        now.difference(_lastInterstitialShownTime!) >= cooldownDuration;
+
+    if (meetsThreshold && meetsCooldown && _interstitialAd != null) {
+      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (ad) {
+          ad.dispose();
+          _interstitialAd = null;
+          loadInterstitialAd();
+          onFinished?.call();
+        },
+        onAdFailedToShowFullScreenContent: (ad, error) {
+          ad.dispose();
+          _interstitialAd = null;
+          loadInterstitialAd();
+          onFinished?.call();
+        },
+      );
+
+      _lastInterstitialShownTime = now;
+      onResetCounter();
+      _interstitialAd!.show();
+      _interstitialAd = null;
+      debugPrint(debugLabel);
+    } else {
+      if (_interstitialAd == null) {
+        loadInterstitialAd();
+      }
+      onFinished?.call();
+    }
+  }
+
   /// Triggers an action completion check. Only shows ad if threshold & cooldown conditions are met.
   static void onActionCompleted({VoidCallback? onFinished}) {
     if (kIsWeb || GlobalState.isPatiPlus) {
@@ -356,43 +395,15 @@ class AdService {
     }
 
     _completedActionCount++;
-    final now = DateTime.now();
-
-    final bool meetsThreshold = _completedActionCount >= actionThreshold;
-    final bool meetsCooldown = _lastInterstitialShownTime == null ||
-        now.difference(_lastInterstitialShownTime!) >= cooldownDuration;
-
-    if (meetsThreshold && meetsCooldown && _interstitialAd != null) {
-      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
-          ad.dispose();
-          _interstitialAd = null;
-          loadInterstitialAd();
-          onFinished?.call();
-        },
-        onAdFailedToShowFullScreenContent: (ad, error) {
-          ad.dispose();
-          _interstitialAd = null;
-          loadInterstitialAd();
-          onFinished?.call();
-        },
-      );
-
-      _lastInterstitialShownTime = now;
-      _completedActionCount = 0; // Reset counter
-      _interstitialAd!.show();
-      _interstitialAd = null;
-      debugPrint('AdMob: Akıllı Geçiş Reklamı Gösterildi (Frekans & Bekleme Kuralına Uygun).');
-    } else {
-      // Reklam koşulları oluşmadı veya reklam hazır değil, kullanıcıyı bekletme
-      if (_interstitialAd == null) {
-        loadInterstitialAd();
-      }
-      onFinished?.call();
-    }
+    _showInterstitialIfReady(
+      meetsThreshold: _completedActionCount >= actionThreshold,
+      onResetCounter: () => _completedActionCount = 0,
+      debugLabel: 'AdMob: Akıllı Geçiş Reklamı Gösterildi (İşlem Tamamlandı).',
+      onFinished: onFinished,
+    );
   }
 
-  /// Sayfa veya sekme geçişlerinde tatlı sıklıkla (3 geçişte bir, min 90 sn bekleme) geçiş reklamı gösterir.
+  /// Sayfa veya modül geçişlerinde (min 35 sn bekleme ile) geçiş reklamı gösterir.
   static void onScreenTransition({VoidCallback? onFinished}) {
     if (kIsWeb || GlobalState.isPatiPlus) {
       onFinished?.call();
@@ -400,39 +411,12 @@ class AdService {
     }
 
     _transitionCount++;
-    final now = DateTime.now();
-
-    final bool meetsThreshold = _transitionCount >= transitionThreshold;
-    final bool meetsCooldown = _lastInterstitialShownTime == null ||
-        now.difference(_lastInterstitialShownTime!) >= cooldownDuration;
-
-    if (meetsThreshold && meetsCooldown && _interstitialAd != null) {
-      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
-          ad.dispose();
-          _interstitialAd = null;
-          loadInterstitialAd();
-          onFinished?.call();
-        },
-        onAdFailedToShowFullScreenContent: (ad, error) {
-          ad.dispose();
-          _interstitialAd = null;
-          loadInterstitialAd();
-          onFinished?.call();
-        },
-      );
-
-      _lastInterstitialShownTime = now;
-      _transitionCount = 0; // Reset counter
-      _interstitialAd!.show();
-      _interstitialAd = null;
-      debugPrint('AdMob: Sayfa Geçiş Reklamı Gösterildi.');
-    } else {
-      if (_interstitialAd == null) {
-        loadInterstitialAd();
-      }
-      onFinished?.call();
-    }
+    _showInterstitialIfReady(
+      meetsThreshold: _transitionCount >= transitionThreshold,
+      onResetCounter: () => _transitionCount = 0,
+      debugLabel: 'AdMob: Sayfa Geçiş Reklamı Gösterildi.',
+      onFinished: onFinished,
+    );
   }
 }
 
